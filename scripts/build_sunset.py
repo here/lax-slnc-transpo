@@ -36,7 +36,7 @@ STREETS = {
     "Sunset Blvd": "%SUNSET BLVD%", "Cesar E Chavez Ave": "%CESAR E CHAVEZ AVE%", "Douglas St": "%DOUGLAS ST%",
     "Echo Park Ave": "%ECHO PARK AVE%", "Glendale Blvd": "%GLENDALE BLVD%", "Figueroa St": "%FIGUEROA ST%",
     "Hill St": "%HILL ST%", "Broadway": "%BROADWAY%", "Spring St": "%SPRING ST%", "Main St": "%MAIN ST%",
-    "Alameda St": "%ALAMEDA ST%", "Stadium Way": "%STADIUM WAY%", "Elysian Park Ave": "%ELYSIAN PARK AVE%",
+    "Alameda St": "%ALAMEDA ST%", "Stadium Way": "%STADIUM WAY%", "Vin Scully Ave": "%ELYSIAN PARK AVE%",
     "Temple St": "%TEMPLE ST%", "US-101": "SHS_101._P", "I-110": "SHS_110._P",
 }
 

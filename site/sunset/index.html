@@ -24,6 +24,7 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip{display:inline-block;min-width:22px;text-align:center;padding:1px 7px;border-radius:10px;color:#fff;font-size:.85em;font-weight:600}
 .todo{border-left:3px solid #3949ab;padding:4px 12px;margin:16px 0;background:rgba(57,73,171,.07)}
 .stn.tram{border-color:#3949ab;color:#283593}
+.sw.tram{background:radial-gradient(circle,#3949ab 1.5px,transparent 2px) 0 50%/8px 6px repeat-x;opacity:.6}
 </style></head><body><main>
 <h1>Sunset Blvd East: Douglas St to Union Station</h1>
 <p class="sub" id="meta">Loading…</p>
@@ -40,7 +41,7 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div class="scroll"><table><thead><tr><th>Line</th><th class="n">Peak</th><th class="n">Midday</th><th class="n">Off-peak</th><th class="n">Overnight</th><th>Service hours</th><th>Description</th></tr></thead><tbody id="hw"></tbody></table></div>
 <p class="sub">Median minutes between departures at one stop per direction, from the published weekday schedule, not live arrivals; where the two directions differ by 5 minutes or less the table shows their average; a range such as 22–39 marks the few cases where they differ by more. Service hours run from the first to the last departure in either direction, rounded inward to the hour; 24h means no gap of more than an hour overnight. Overnight shows a headway only where buses or trains run through all of midnight-4 AM; "(one way)" means only one direction does, and "until 1:05am" means service stops inside that window. Distances are straight-line between stops and are not checked on the ground.</p>
 
-<div class="todo"><b>Aerial tram (proposed):</b> the LA ART gondola from Union Station to Dodger Stadium, with a station at Los Angeles State Historic Park by the A Line's Chinatown station. It is drawn from its published route description (along Alameda St, the edge of the park and the A Line tracks, then up Bishops Rd and across the 110 near Stadium Way), not from engineering drawings: station positions are approximate and the dotted stretch past Bishops Rd is a guess at the path. Status: proposed; Metro's board approved its environmental report with conditions in February 2024. Source: <a href="https://en.wikipedia.org/wiki/Los_Angeles_Aerial_Rapid_Transit">Wikipedia, Los Angeles Aerial Rapid Transit</a>.</div>
+<div class="todo"><b>Aerial tram (proposed):</b> the LA ART gondola from Union Station to Dodger Stadium, with a station at Los Angeles State Historic Park by the A Line's Chinatown station. It is drawn from its published route description (along Alameda St, the edge of the park and the A Line tracks, then up Bishops Rd and across the 110 near Stadium Way), not from engineering drawings: station positions are approximate and the alignment past Bishops Rd is a guess at the path. Status: proposed; Metro's board approved its environmental report with conditions in February 2024. Source: <a href="https://en.wikipedia.org/wiki/Los_Angeles_Aerial_Rapid_Transit">Wikipedia, Los Angeles Aerial Rapid Transit</a>.</div>
 
 <p class="sub">Transit: LA Metro schedule data (bus and rail). Streets: <a href="https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/All_Roads">Caltrans All Roads</a>. Basemap, when on: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. The Dodger Stadium label marks its location; the stadium outline is not drawn (turn on the basemap to see it).</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -74,15 +75,18 @@ fetch("data/sunset.json").then(r=>r.json()).then(d=>{
   d.lines.filter(l=>l.mode==="bus"&&l.route!=="4").forEach(l=>L.polyline(l.coords.map(c=>[c[1],c[0]]),{color:C[l.route],weight:4,opacity:.9,lineCap:"round"}).bindTooltip("Bus "+l.route).addTo(groups[l.route]));
   d.lines.filter(l=>l.route==="4").forEach(l=>L.polyline(l.coords.map(c=>[c[1],c[0]]),{color:C["4"],weight:6.5,opacity:.95,lineCap:"round"}).bindTooltip("Bus 4").addTo(groups["4"]));
   d.bus4_stops.forEach(s=>L.circleMarker([s.lat,s.lon],{radius:3.5,color:css("--canvas"),weight:1.5,fillColor:C["4"],fillOpacity:1}).bindPopup(`<b>${esc(s.name)}</b><br>Bus 4`).addTo(groups["4"]));
-  // proposed aerial tram (LA ART): dashed; the stretch past Bishops Rd is approximate (dotted, lighter)
+  // proposed aerial tram (LA ART)
   if(d.tram){
     const T="#3949ab",tg=L.layerGroup().addTo(map);groups.__tram=tg;
-    const cs=d.tram.coords.map(c=>[c[1],c[0]]),ax=d.tram.approx_from;
-    let k=cs.length-1;if(ax){let best=1e9;cs.forEach((c,i)=>{const dd=Math.hypot(c[0]-ax[1],c[1]-ax[0]);if(dd<best){best=dd;k=i}});}
-    L.polyline(cs.slice(0,k+1),{color:T,weight:4,dashArray:"9 6",opacity:.95}).bindTooltip(d.tram.name).addTo(tg);
-    L.polyline(cs.slice(k),{color:T,weight:3,dashArray:"2 6",opacity:.6}).bindTooltip(d.tram.name+": approximate past Bishops Rd").addTo(tg);
-    d.tram.stations.forEach((s,i)=>{const m=L.circleMarker([s.lat,s.lon],{radius:6,color:T,weight:3,fillColor:"#fff",fillOpacity:1}).addTo(tg).bindPopup(`<b>${esc(s.name)}</b><br>Proposed tram station (approximate location)`);
-      if(i<2)m.bindTooltip(`Tram: ${esc(s.name)}`,{permanent:true,direction:"left",offset:[-8,0],className:"stn tram"});});
+    const cs=d.tram.coords.map(c=>[c[1],c[0]]);
+    L.polyline(cs,{color:T,weight:3,dashArray:"1 7",lineCap:"round",opacity:.6}).bindTooltip(d.tram.name).addTo(tg);
+    d.tram.stations.forEach(s=>{
+      const marker=L.circleMarker([s.lat,s.lon],{radius:6,color:T,weight:3,fillColor:"#fff",fillOpacity:1}).addTo(tg)
+        .bindPopup(`<b>${esc(s.name)}</b><br>Proposed tram station (approximate location)`);
+      if(s.name===d.stadium.name){
+        marker.bindTooltip("Aerial tram (proposed)",{permanent:true,direction:"top",offset:[0,-12],className:"stn tram"});
+      }
+    });
   }
   // transfer points and stations
   const xf=L.layerGroup().addTo(map);groups.__xf=xf;
@@ -98,7 +102,7 @@ fetch("data/sunset.json").then(r=>r.json()).then(d=>{
     `<label><input type="checkbox" data-r="4" checked><span class="sw" style="background:${C["4"]};height:8px"></span>Bus 4 (on Sunset)</label>`+
     buses.map(r=>`<label><input type="checkbox" data-r="${r}" checked><span class="sw" style="background:${C[r]}"></span>Bus ${esc(r)}</label>`).join("")+
     rails.map(r=>`<label><input type="checkbox" data-r="${r}" checked><span class="sw" style="background:repeating-linear-gradient(90deg,${C[r]} 0 4px,transparent 4px 8px)"></span>${r} Line</label>`).join("")+
-    box("__st",1,"#333")+box("__xf",1,"#999")+(d.tram?`<label><input type="checkbox" data-r="__tram" checked><span class="sw" style="background:repeating-linear-gradient(90deg,#3949ab 0 7px,transparent 7px 11px)"></span>Aerial tram (proposed)</label>`:"");
+    box("__st",1,"#333")+box("__xf",1,"#999")+(d.tram?`<label><input type="checkbox" data-r="__tram" checked><span class="sw tram"></span>Aerial tram (proposed)</label>`:"");
   $("legend").addEventListener("change",e=>{const g=groups[e.target.dataset.r];if(g)e.target.checked?g.addTo(map):map.removeLayer(g)});
   $("meta").textContent=`Bus 4 runs along Sunset Blvd and Cesar E Chavez Ave here. Shown with it: the five busiest bus lines that cross or join it on this stretch (${buses.join(", ")}), and the A, B, D and E rail lines.`;
   $("pick").textContent=`Lines picked by weekday trips (${d.date}) among all lines that touch Bus 4 between Douglas St and Union Station. Next busiest: ${d.runners_up.map(r=>`${r.route} (${r.trips})`).join(", ")}.`;
