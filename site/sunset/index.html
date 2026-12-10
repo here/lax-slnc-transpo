@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sunset Blvd East Transit</title>
+<title>Sunset Blvd East</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#ddd;--acc:#0b6bcb;--canvas:#f6f4ee;--lbl:#8a8a8a;--st:#a9a9a9;--fwy:#8c8c8c;--halo:rgba(246,244,238,.9);--main:#1b9e77}
@@ -25,25 +25,112 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .todo{border-left:3px solid #3949ab;padding:4px 12px;margin:16px 0;background:rgba(57,73,171,.07)}
 .stn.tram{border-color:#3949ab;color:#283593}
 .sw.tram{background:radial-gradient(circle,#3949ab 1.5px,transparent 2px) 0 50%/8px 6px repeat-x;opacity:.6}
+.endorsements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+@media(max-width:560px){.endorsements{grid-template-columns:1fr}}
 </style></head><body><main>
-<h1>Sunset Blvd East: Douglas St to Union Station</h1>
+<h1>Sunset Blvd East</h1>
+<nav aria-labelledby="contents">
+  <h2 id="contents">Table of contents</h2>
+  <ul>
+    <li><a href="#project-feedback">Project Feedback</a></li>
+    <li><a href="#endorsements">Endorsements</a></li>
+    <li><a href="#opinion">Opinion</a></li>
+    <li><a href="#transit">Transit</a></li>
+  </ul>
+</nav>
+
+<section aria-labelledby="project-feedback">
+<h2 id="project-feedback">Project Feedback</h2>
+<h3>Design</h3>
+<ul>
+  <li><a href="https://ladotlivablestreets.org/projects/sunset">LA DOT – Sunset/Chavez Safety &amp; Mobility Project (Sunset East)</a></li>
+</ul>
+<h3>Support</h3>
+<ul>
+  <li><a href="https://protectsunset.com/">Protect Sunset</a></li>
+</ul>
+<h3>Revisions</h3>
+<ul>
+  <li><a href="https://www.savesunset.com/">Save Sunset</a>
+    <ul>
+      <li>Ignores already completed research efforts.</li>
+      <li>Keeps deadly bike lanes in place as door lanes unprotected next to two lanes of speeding downhill traffic.</li>
+    </ul>
+  </li>
+  <li><a href="https://keep-sunset-moving.pages.dev/">Keep Sunset Moving</a>
+    <ul>
+      <li>Protected bike lanes.</li>
+      <li>Transit Signal Priority.</li>
+    </ul>
+  </li>
+</ul>
+</section>
+
+<section aria-labelledby="endorsements">
+<h2 id="endorsements">Endorsements</h2>
+<div class="endorsements">
+  <div>
+    <h3>Professional Safe Streets</h3>
+    <ul>
+      <li>LA DOT</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Amateur Deliveries and Parking</h3>
+    <ul>
+      <li><a href="https://www.instagram.com/reel/DeZbvaTRIDx/">Casa Victoria</a></li>
+      <li><a href="https://www.theeastsiderla.com/neighborhoods/echo_park/a-potentially-existential-threat-echo-park-merchants-fight-sunset-redesign/article_c313ddba-4cd5-4976-92d7-de6f09e8ad3c.html">Bar Henry</a></li>
+      <li><a href="https://www.theeastsiderla.com/neighborhoods/echo_park/a-potentially-existential-threat-echo-park-merchants-fight-sunset-redesign/article_c313ddba-4cd5-4976-92d7-de6f09e8ad3c.html">Bia Om</a></li>
+    </ul>
+    <p>18 additional anonymous businesses, please get in touch to show your proud support for unsafe streets. Email <a href="mailto:mikeonsilverlake@gmail.com">mikeonsilverlake@gmail.com</a>.</p>
+    <h4><em>Unconfirmed</em></h4>
+    <ul>
+      <li>American Barbershop</li>
+      <li>Stronghold Climbing Gym</li>
+      <li>The Hunt Vintage</li>
+      <li>Cantiq</li>
+      <li>Sunday's Best Vintage</li>
+      <li>Sick City Records</li>
+      <li>Echo Park Acupuncture</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section aria-labelledby="opinion">
+<h2 id="opinion">Opinion</h2>
+<h3>Safe Streets</h3>
+<ul>
+  <li><time datetime="2026-11-11">2026-11-11</time> – <a href="https://livinginfrastructure.org/neighbors/is-la-transportation-landscape-finally-improving/">Is LA's Transportation Landscape Finally Improving?</a> – Neighbors Magazine</li>
+</ul>
+<h3>Unsafe Streets</h3>
+<ul>
+  <li><time datetime="2026-12-09">2026-12-09</time> – <a href="https://www.theeastsiderla.com/neighborhoods/echo_park/a-potentially-existential-threat-echo-park-merchants-fight-sunset-redesign/article_c313ddba-4cd5-4976-92d7-de6f09e8ad3c.html">Echo Park merchants fight Sunset redesign</a> – Barry Lank, The Eastsider</li>
+</ul>
+</section>
+
+<section aria-labelledby="transit">
+<h2 id="transit">Transit</h2>
+<p class="sub">Douglas St to Union Station</p>
 <p class="sub" id="meta">Loading…</p>
 <p class="sub"><a href="https://aviary.herebox.org/#sunset"><b>Sunset Blvd bus line details &rarr;</b></a> Hourly speeds for lines 2, 4 and 704, the Sunset East project and its timeline, on aviary.herebox.org.</p>
 <div class="legend" id="legend"></div>
 <div id="map"></div>
 <p class="sub" id="pick"></p>
+<p class="sub">Lines 28, 33 and 70 are shown ending at the same point on Cesar E Chavez Ave near Union Station.</p>
 
-<h2>Where they meet Bus 4</h2>
+<h3>Where they meet Bus 4</h3>
 <div class="scroll"><table><thead><tr><th>Line</th><th>Route</th><th class="n">Weekday trips</th><th>Line's stop</th><th>Nearest Bus 4 stop</th><th class="n">Apart</th></tr></thead><tbody id="xfer"></tbody></table></div>
 
-<h2>How often they run</h2>
+<h3>How often they run</h3>
 <p class="sub" id="hwsub"></p>
 <div class="scroll"><table><thead><tr><th>Line</th><th class="n">Peak</th><th class="n">Midday</th><th class="n">Off-peak</th><th class="n">Overnight</th><th>Service hours</th><th>Description</th></tr></thead><tbody id="hw"></tbody></table></div>
 <p class="sub">Median minutes between departures at one stop per direction, from the published weekday schedule, not live arrivals; where the two directions differ by 5 minutes or less the table shows their average; a range such as 22–39 marks the few cases where they differ by more. Service hours run from the first to the last departure in either direction, rounded inward to the hour; 24h means no gap of more than an hour overnight. Overnight shows a headway only where buses or trains run through all of midnight-4 AM; "(one way)" means only one direction does, and "until 1:05am" means service stops inside that window. Distances are straight-line between stops and are not checked on the ground.</p>
 
 <div class="todo"><b>Aerial tram (proposed):</b> the LA ART gondola from Union Station to Dodger Stadium, with a station at Los Angeles State Historic Park by the A Line's Chinatown station. It is drawn from its published route description (along Alameda St, the edge of the park and the A Line tracks, then up Bishops Rd and across the 110 near Stadium Way), not from engineering drawings: station positions are approximate and the alignment past Bishops Rd is a guess at the path. Status: proposed; Metro's board approved its environmental report with conditions in February 2024. Source: <a href="https://en.wikipedia.org/wiki/Los_Angeles_Aerial_Rapid_Transit">Wikipedia, Los Angeles Aerial Rapid Transit</a>.</div>
 
-<p class="sub">Transit: LA Metro schedule data (bus and rail). Streets: <a href="https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/All_Roads">Caltrans All Roads</a>. Basemap, when on: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. The Dodger Stadium label marks its location; the stadium outline is not drawn (turn on the basemap to see it).</p>
+<p class="sub">Transit: LA Metro schedule data (bus and rail). Streets: <a href="https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/All_Roads">Caltrans All Roads</a>. Basemap, when on: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. The Dodger Stadium label marks its location; the stadium outline is not drawn (turn on the basemap to see it). See <a href="https://ladot.lacity.gov/dodger-stadium">LADOT’s Dodger Stadium page</a>.</p>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../route-themes.js"></script>
 <script src="../headways.js"></script>
@@ -72,7 +159,27 @@ fetch("data/sunset.json").then(r=>r.json()).then(d=>{
   const rails=["A","B","D","E"],buses=d.chosen;
   [...rails,...buses,"4"].forEach(r=>groups[r]=L.layerGroup().addTo(map));
   d.lines.filter(l=>l.mode==="rail").forEach(l=>L.polyline(l.coords.map(c=>[c[1],c[0]]),{color:C[l.route],weight:4,opacity:.85,dashArray:"2 8",lineCap:"round"}).bindTooltip(l.route+" Line").addTo(groups[l.route]));
-  d.lines.filter(l=>l.mode==="bus"&&l.route!=="4").forEach(l=>L.polyline(l.coords.map(c=>[c[1],c[0]]),{color:C[l.route],weight:4,opacity:.9,lineCap:"round"}).bindTooltip("Bus "+l.route).addTo(groups[l.route]));
+  const sharedEnd=[34.05744,-118.23476], sharedEndRoutes=new Set(["28","33","70"]);
+  d.lines.filter(l=>l.mode==="bus"&&l.route!=="4").forEach(l=>{
+    let paths=[l.coords.map(([lon,lat])=>[lat,lon])];
+    if(sharedEndRoutes.has(l.route)){
+      paths=[];
+      let path=[];
+      for(const point of l.coords){
+        const [lon,lat]=point;
+        if(lon<sharedEnd[1]){
+          if(!path.length && l.coords[0]!==point)path.push(sharedEnd);
+          path.push([lat,lon]);
+        }else if(path.length){
+          path.push(sharedEnd);
+          paths.push(path);
+          path=[];
+        }
+      }
+      if(path.length>1)paths.push(path);
+    }
+    if(paths.length)L.polyline(paths,{color:C[l.route],weight:4,opacity:.9,lineCap:"round"}).bindTooltip("Bus "+l.route).addTo(groups[l.route]);
+  });
   d.lines.filter(l=>l.route==="4").forEach(l=>L.polyline(l.coords.map(c=>[c[1],c[0]]),{color:C["4"],weight:6.5,opacity:.95,lineCap:"round"}).bindTooltip("Bus 4").addTo(groups["4"]));
   d.bus4_stops.forEach(s=>L.circleMarker([s.lat,s.lon],{radius:3.5,color:css("--canvas"),weight:1.5,fillColor:C["4"],fillOpacity:1}).bindPopup(`<b>${esc(s.name)}</b><br>Bus 4`).addTo(groups["4"]));
   // proposed aerial tram (LA ART)
