@@ -11,6 +11,13 @@ h1{font-size:1.75rem;margin:6px 0 4px}
 h2{font-size:1.4rem;margin:22px 0 6px}
 h3{font-size:1.125rem;margin:16px 0 6px}
 h4{font-size:1rem;margin:12px 0 6px}
+.project-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);column-gap:24px;align-items:start}
+.project-overview{grid-column:2;grid-row:1/span 2}
+.project-overview img{display:block;width:100%;height:auto}
+@media(max-width:760px){
+  .project-intro{grid-template-columns:minmax(0,1fr)}
+  .project-overview{grid-column:auto;grid-row:auto;max-width:460px}
+}
 .sub{color:var(--mut);margin:0 0 10px}a{color:var(--acc)}
 #map{height:720px;border:1px solid var(--line);border-radius:6px;margin:12px 0;background:var(--canvas)}
 @media(max-width:700px){#map{height:72vh}}
@@ -38,6 +45,7 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 }
 </style></head><body><main>
 <h1>Sunset Blvd East</h1>
+<div class="project-intro">
 <nav aria-labelledby="contents">
   <h2 id="contents">Table of contents</h2>
   <ul>
@@ -48,10 +56,15 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </ul>
 </nav>
 
+<a class="project-overview" href="https://ladotlivablestreets.org/projects/sunset">
+  <img src="sunset-east-overview.png" width="714" height="895" alt="LADOT Sunset East project overview. The design between Douglas Street and Alameda Street adds dedicated bus lanes, protected bike lanes and pedestrian crossings, improves sidewalks, and reduces parking and vehicle lanes.">
+</a>
+
 <section aria-labelledby="project-feedback">
 <h2 id="project-feedback">Project Feedback</h2>
 <h3>Design</h3>
 <ul>
+  <li><a href="https://salivablestreetstrapi.blob.core.windows.net/uploads/uploads/Sunset_East_Post_Open_House_Q_and_A_833731e4f1.pdf">Sunset East Safety &amp; Mobility Project - Project Q&amp;A, Fall 2026</a> (PDF)</li>
   <li><a href="https://ladotlivablestreets.org/projects/sunset">LA DOT – Sunset/Chavez Safety &amp; Mobility Project (Sunset East)</a></li>
 </ul>
 <h3>Support</h3>
@@ -75,22 +88,25 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </ul>
 </section>
 
+</div>
+
 <section aria-labelledby="endorsements">
 <h2 id="endorsements">Endorsements</h2>
 <div class="endorsements">
   <div>
     <h3>Safer Streets - Professional Plans</h3>
     <ul>
-      <li><a href="https://ladotlivablestreets.org/projects/sunset">LA DOT</a></li>
+      <li><a href="https://ladotlivablestreets.org/projects/sunset">LA DOT - Sunset/Chavez Safety &amp; Mobility</a></li>
       <li><a href="https://www.streetsforall.org/">Streets for All</a></li>
     </ul>
     <h4>Government Requirements</h4>
     <ul>
-      <li><a href="https://ladotlivablestreets.org/programs/vision-zero">LA City Dept of Transportation - Vision Zero</a></li>
-      <li><a href="https://planning.lacity.gov/plans-policies/initiatives-policies/mobility">LA City Planning - Mobility</a></li>
-      <li><a href="https://visionzero.lacounty.gov/">LA County - Vision Zero</a></li>
-      <li><a href="https://dot.ca.gov/programs/safety-programs/shsp">CA State - Strategic Highway Safety Plan</a></li>
-      <li><a href="https://highways.dot.gov/safety/hsip/shsp">US Dept Transportation - Strategic Highway Safety Plan</a></li>
+      <li><a href="https://ladot.lacity.gov/mobility-plan">LA City Dept of Transportation – Mobility Plan</a></li>
+      <li><a href="https://ladotlivablestreets.org/programs/vision-zero">LA City Dept of Transportation – Vision Zero</a></li>
+      <li><a href="https://planning.lacity.gov/plans-policies/initiatives-policies/mobility">LA City Planning – Mobility</a></li>
+      <li><a href="https://visionzero.lacounty.gov/">LA County – Vision Zero</a></li>
+      <li><a href="https://dot.ca.gov/programs/safety-programs/shsp">CA State – Strategic Highway Safety Plan</a></li>
+      <li><a href="https://highways.dot.gov/safety/hsip/shsp">US Dept Transportation – Strategic Highway Safety Plan</a></li>
     </ul>
   </div>
   <div>
@@ -100,7 +116,7 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <li><a href="https://www.theeastsiderla.com/neighborhoods/echo_park/a-potentially-existential-threat-echo-park-merchants-fight-sunset-redesign/article_c313ddba-4cd5-4976-92d7-de6f09e8ad3c.html">Bar Henry</a></li>
       <li><a href="https://www.theeastsiderla.com/neighborhoods/echo_park/a-potentially-existential-threat-echo-park-merchants-fight-sunset-redesign/article_c313ddba-4cd5-4976-92d7-de6f09e8ad3c.html">Bia Om</a></li>
     </ul>
-    <p>17 claimed anonymous businesses, please get in touch to show your proud support for unsafe streets. Email <a href="mailto:mikeonsilverlake@gmail.com">mikeonsilverlake@gmail.com</a>.</p>
+    <p>Additional anonymous businesses, please get in touch to confirm your support of unsafe streets for your neighbors and customers. Email <a href="mailto:mikeonsilverlake@gmail.com">mikeonsilverlake@gmail.com</a>.</p>
     <h4><em>Unconfirmed</em></h4>
     <ul>
       <li>American Barbershop</li>
