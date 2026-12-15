@@ -7,6 +7,7 @@ Pages: `/` SLNC data (last 30 days of 311 in five chosen types, transit map imag
 - Optional secret `SOCRATA_APP_TOKEN` (repo Settings → Secrets → Actions). Never commit it.
 - `scripts/build_transit.py` (needs `shapely`) rebuilds `site/transit/data/transit.json` from LA Metro and LADOT GTFS; run by hand.
 - `scripts/build_streets.py` (needs `shapely`) rebuilds `site/streets/data/streets.json` from the Caltrans All Roads layer; run it after `build_transit.py`.
+- `scripts/build_metro.py N` writes `site/metro/silver-lake-metro-N.svg` and `.png`, a hand-laid metro-style diagram (B and D Lines, buses 2, 4, 10, 92, 93, 182, lakes, LA River, freeways) shown on the front page under Transit. Versions are kept: it refuses to overwrite an existing N, so bump N for each revision.
 - `scripts/build_sunset.py` (needs `shapely`) rebuilds `site/sunset/data/sunset.json` (GTFS + Caltrans streets); run by hand. Set `PINNED` in it to fix the list of crossing lines.
 
 ## To do
