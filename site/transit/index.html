@@ -17,6 +17,8 @@ h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.05rem;margin:20px 0 6px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0 8px}
+.fig img{display:block;width:100%;height:auto}
 .note{border-left:3px solid var(--line);padding:2px 12px;color:var(--mut);margin:12px 0}
 .stn{background:rgba(255,255,255,.9);color:#111;border:0;font-weight:600;box-shadow:none}
 .endlbl{font-weight:700;font-size:12px;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
@@ -27,7 +29,8 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <p class="sub" id="meta">Loading…</p>
 <div class="legend" id="legend"></div>
 <div id="map"></div>
-<div class="note" id="bnote"></div>
+<p class="sub">The same routes as a metro-style diagram: simplified, not to scale.</p>
+<a class="fig" href="../metro/silver-lake-metro-13.png"><img src="../metro/silver-lake-metro-13.png" width="1704" height="1248" alt="Metro-style diagram of transit around Silver Lake: the B Line on Vermont and the D Line on Wilshire, buses 2 and 4 on Sunset, 10 on Melrose and Temple, 92 on Glendale Blvd, 93 on Alvarado and Riverside, and 182 on Rowena and Fletcher, with transfer stations, the Silver Lake and Echo Park lakes, the LA River and the 101, 5 and 2 freeways" loading="lazy"></a>
 
 <h2>How often they run</h2>
 <p class="sub" id="hwsub">Minutes between vehicles (headway) on a typical weekday.</p>
@@ -63,7 +66,6 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribu
 const groups={};
 fetch("data/transit.json").then(r=>r.json()).then(d=>{
   $("meta").textContent="Bus routes 2, 4, 10, 92, 93, 182, 296, the Echo Park DASH and the B Line, plus nearby routes 14/37, 204, 754 and DASH Observatory/Los Feliz · schedule data updated "+d.generated.slice(0,10);
-  $("bnote").textContent=d.boundary_note;
   const bounds=[[d.view[1],d.view[0]],[d.view[3],d.view[2]]];
   map.fitBounds(bounds,{padding:[12,12]});
   const ncLayer=L.geoJSON(d.boundary,{style:{color:"#0b6bcb",weight:3,dashArray:"6 4",fillOpacity:.05}}).bindTooltip("Silver Lake NC boundary");
