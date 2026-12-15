@@ -7,8 +7,26 @@ Pages: `/` SLNC data (last 30 days of 311 in five chosen types, transit map imag
 - Optional secret `SOCRATA_APP_TOKEN` (repo Settings → Secrets → Actions). Never commit it.
 - `scripts/build_transit.py` (needs `shapely`) rebuilds `site/transit/data/transit.json` from LA Metro and LADOT GTFS; run by hand.
 - `scripts/build_streets.py` (needs `shapely`) rebuilds `site/streets/data/streets.json` from the Caltrans All Roads layer; run it after `build_transit.py`.
-- `scripts/build_metro.py N` writes `site/metro/silver-lake-metro-N.svg` and `.png`, a hand-laid metro-style diagram (B and D Lines, buses 2, 4, 10, 92, 93, 182, lakes, LA River, freeways) shown on the front page under Transit. Versions are kept: it refuses to overwrite an existing N, so bump N for each revision.
+- `scripts/build_metro.py [--series NAME] N` writes the metro-style diagrams in `site/metro/`; see [Metro-style maps](#metro-style-maps).
 - `scripts/build_sunset.py` (needs `shapely`) rebuilds `site/sunset/data/sunset.json` (GTFS + Caltrans streets); run by hand. Set `PINNED` in it to fix the list of crossing lines.
+
+## Metro-style maps
+
+`scripts/build_metro.py` draws a simplified, metro-style diagram of the B and D Lines and buses 2, 4, 10, 14, 92, 93 and 182, with the Silver Lake, Ivanhoe and Echo Park lakes, the LA River and the 101, 5 and 2 freeways. It is hand-laid on a grid (horizontal, vertical and 45-degree lines only) and is not to scale. The layout began as a draft in [Metro Map Maker](https://metromapmaker.com/); the script re-creates and extends that draft rather than reading a Metro Map Maker file, so later changes are made in the script.
+
+- `python3 scripts/build_metro.py N` writes `site/metro/silver-lake-metro-N.svg` and `.png` (full map, legend included). The front page and `/transit/` show one of these.
+- `python3 scripts/build_metro.py --series mobile-tall N` writes `silver-lake-metro-mobile-tall-N.*`, a tall phone crop with larger text, route badges where lines leave the frame and no legend. Each series is set by an entry in `PROFILES` in the script; add a profile with another descriptor to start a new series (`mobile` was a first, wider test).
+- Every version is kept: the script refuses to overwrite an existing file, so use the next number for each revision. The script always holds the latest layout; earlier layouts are in git history.
+
+Current versions, for reference:
+
+- Full map: [site/metro/silver-lake-metro-15.png](site/metro/silver-lake-metro-15.png) ([SVG](site/metro/silver-lake-metro-15.svg)), text at 1.4x from version 15
+- Phone: [site/metro/silver-lake-metro-mobile-tall-1.png](site/metro/silver-lake-metro-mobile-tall-1.png) ([SVG](site/metro/silver-lake-metro-mobile-tall-1.svg))
+
+Reference images: excerpts of LA Metro's system map around Hollywood, Silver Lake, Glendale and Downtown, used to check routes, stations and street names. They are shown on `/transit/` below the metro-style diagram, linked to LA Metro's maps and schedules at https://www.metro.net/riding/schedules/.
+
+- [site/metro/la-metro-map-excerpt-1.png](site/metro/la-metro-map-excerpt-1.png): Hollywood to Eagle Rock and Downtown, with bus line numbers and main streets
+- [site/metro/la-metro-map-excerpt-2.png](site/metro/la-metro-map-excerpt-2.png): a more detailed version of the same area, with more street names (Silver Lake, Atwater Village, Fletcher, Riverside, Rampart, Alvarado)
 
 ## To do
 
