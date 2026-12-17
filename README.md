@@ -16,11 +16,13 @@ Pages: `/` SLNC data (last 30 days of 311 in five chosen types, transit map imag
 
 - `python3 scripts/build_metro.py N` writes `site/metro/silver-lake-metro-N.svg` and `.png` (full map, legend included). The front page and `/transit/` show one of these.
 - `python3 scripts/build_metro.py --series mobile-tall N` writes `silver-lake-metro-mobile-tall-N.*`, a tall phone crop with larger text, route badges where lines leave the frame and no legend. Each series is set by an entry in `PROFILES` in the script; add a profile with another descriptor to start a new series (`mobile` was a first, wider test).
+- `python3 scripts/build_metro.py --series print N` writes `silver-lake-transit-N-DATE.svg` and a one-page US Letter landscape `.pdf` (color, vector text, 0.35in margins), where N is the main map version it is based on and DATE is set in `PROFILES["print"]` (it also appears in the footer): the full map with a larger legend and a footer in the lower-right corner. The PDF is made with Chromium's print-to-PDF and is linked from the front page and `/transit/`.
 - Every version is kept: the script refuses to overwrite an existing file, so use the next number for each revision. The script always holds the latest layout; earlier layouts are in git history.
 
 Current versions, for reference:
 
 - Full map: [site/metro/silver-lake-metro-15.png](site/metro/silver-lake-metro-15.png) ([SVG](site/metro/silver-lake-metro-15.svg)), text at 1.4x from version 15
+- Print (Letter, landscape): [site/metro/silver-lake-transit-15-2026-12-16.pdf](site/metro/silver-lake-transit-15-2026-12-16.pdf)
 - Phone: [site/metro/silver-lake-metro-mobile-tall-1.png](site/metro/silver-lake-metro-mobile-tall-1.png) ([SVG](site/metro/silver-lake-metro-mobile-tall-1.svg))
 
 Reference images: excerpts of LA Metro's system map around Hollywood, Silver Lake, Glendale and Downtown, used to check routes, stations and street names. They are shown on `/transit/` below the metro-style diagram, linked to LA Metro's maps and schedules at https://www.metro.net/riding/schedules/.

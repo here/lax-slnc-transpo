@@ -6,7 +6,11 @@ published, and this file always describes the latest one (see git history for th
 
 A series name gives a separately numbered variant from the same layout: python3 scripts/build_metro.py --series
 mobile 1 writes silver-lake-metro-mobile-1.svg/.png using PROFILES["mobile"] (a tighter crop, larger text, no
-built-in legend, 2x pixels). Add a profile under another descriptor to start another series. Hand-laid on a 24px grid with only horizontal, vertical and 45-degree
+built-in legend, 2x pixels). Add a profile under another descriptor to start another series.
+
+--series print N writes silver-lake-transit-N-DATE.svg and a Letter-landscape .pdf (vector, via Chromium's
+print-to-PDF), where N is the main-series map version it is based on and DATE is PROFILES["print"]["date"]: the
+full map with a larger legend and a footer (which shows DATE) in the empty lower-right corner (no extra height). Hand-laid on a 24px grid with only horizontal, vertical and 45-degree
 segments; it is a diagram, not to scale. Routes follow site/transit/data/transit.json (LA Metro GTFS):
 B Line on Vermont; 2 on Sunset then Alvarado; 4 on Santa Monica then Sunset; 10 on Melrose, Hoover and Temple;
 92 on Glendale Blvd; 93 on Alvarado, Glendale, Riverside and Fletcher; 182 on Fountain, Hyperion, Rowena and
@@ -31,18 +35,25 @@ CHROME = os.environ.get("CHROME", str(Path.home() / ".cache/ms-playwright/chromi
 
 # crop: (x0, y0, x1, y1) in grid units, or None for the whole map; text: multiplier for every text size and label
 # offset; legend: draw the title and legend in the image; dpr: device pixel ratio of the PNG
+# label placements for the full map at 1.4x text (main series from version 15, and the print series)
+FULL_SIDES = {"Sunset / Coronado": "w", "Eagle Rock / York": (67.5, 3.3, "end"),
+              "Sunset / Alvarado": (47.9, 26.35, "end"),
+              "Temple / Coronado": (43.2, 28.2, "start"),
+              "Alvarado / Beverly": (43.0, 31.9, "end"),
+              "Westlake / MacArthur Park": (35.8, 39.25, "end"),
+              "Riverside /\nFletcher": (56.45, 9.35, "start")}
+FULL_NAMES = {"Sunset / Alvarado": "Sunset /\nAlvarado",
+              "Temple / Coronado": "Temple /\nCoronado",
+              "Alvarado / Beverly": "Alvarado /\nBeverly"}
+
 PROFILES = {
     # full map; from version 15 the text is 1.4x (the most this layout takes without labels on lines), with a few labels split or moved to fit the larger text
-    "":       dict(crop=None, text=1.4, legend=True, dpr=1,
-                   sides={"Sunset / Coronado": "w", "Eagle Rock / York": (67.5, 3.3, "end"),
-                          "Sunset / Alvarado": (47.9, 26.35, "end"),
-                          "Temple / Coronado": (43.2, 28.2, "start"),
-                          "Alvarado / Beverly": (43.0, 31.9, "end"),
-                          "Westlake / MacArthur Park": (35.8, 39.25, "end"),
-                          "Riverside /\nFletcher": (56.45, 9.35, "start")},
-                   names={"Sunset / Alvarado": "Sunset /\nAlvarado",
-                          "Temple / Coronado": "Temple /\nCoronado",
-                          "Alvarado / Beverly": "Alvarado /\nBeverly"}),
+    "":       dict(crop=None, text=1.4, legend=True, dpr=1, sides=FULL_SIDES, names=FULL_NAMES),
+    # Letter landscape PDF (color): same map, legend at 1.6x with tighter rows (legend_row), and a footer set in the
+    # lower-right corner inside the existing canvas
+    "print":  dict(crop=None, text=1.4, legend=True, legend_text=1.6, legend_row=24, dpr=1, sides=FULL_SIDES,
+                   names=FULL_NAMES, pdf=True, date="2026-12-16", stem="silver-lake-transit-{version}-{date}",
+                   footer="made with \u2600\ufe0f from herebox.org on {date}"),
     # phone test: Vermont to Echo Park, Hollywood Blvd to Westlake; legend left to the page around the image
     "mobile": dict(crop=(22.5, 4, 58.5, 41), text=1.5, legend=False, dpr=2),
     # tall phone crop, roughly Hoover to Riverside and Rowena to Westlake. Lines leaving the frame get a route badge
@@ -247,33 +258,42 @@ def edge_crossings(poly, rect):
     return hits
 
 
+LT = 1.0     # legend text scale of the profile being drawn
+LROW = 26    # legend row spacing at scale 1, px
+
+
 def main():
-    global T
+    global T, LT, LROW
     ap = argparse.ArgumentParser(description="Write site/metro/silver-lake-metro[-SERIES]-VERSION.svg/.png")
     ap.add_argument("--series", default="", choices=list(PROFILES), help="variant series, e.g. mobile")
     ap.add_argument("--text", type=float, help="override the profile's text scale (for trying sizes)")
-    ap.add_argument("version", type=int)
+    ap.add_argument("version", type=int, help="version number (for print: the main map version it is based on)")
     args = ap.parse_args()
     prof = PROFILES[args.series]
     T = args.text or prof["text"]
+    LT = prof.get("legend_text", T)
+    LROW = prof.get("legend_row", 26)
     stem = "silver-lake-metro" + (f"-{args.series}" if args.series else "") + f"-{args.version}"
+    if prof.get("stem"):   # e.g. print: named for the main map version it is based on, and its date
+        stem = prof["stem"].format(version=args.version, date=prof.get("date", ""))
     svg = OUT_DIR / f"{stem}.svg"
-    png = svg.with_suffix(".png")
+    png = svg.with_suffix(".pdf" if prof.get("pdf") else ".png")
     for f in (svg, png):
         if f.exists():
             sys.exit(f"{f} exists; pick a new version number")
     polys = {r: offset_polyline(v[3], v[4]) for r, v in LINES.items()}
-    x0, y0, x1, y1 = prof["crop"] or (0, 0, 71, max(52, math.ceil((LEGEND_TOP + LEGEND_H * T + 10) / G)))
+    x0, y0, x1, y1 = prof["crop"] or (0, 0, 71, max(52, math.ceil((legend_top() + legend_h() + 10) / G)))
     vx, vy, width, height = x0 * G, y0 * G, (x1 - x0) * G, (y1 - y0) * G
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx} {vy} {width} {height}" width="{width}" '
            f'height="{height}" font-family="Helvetica Neue, Arial, sans-serif">',
            "<title>Silver Lake transit, metro-style map</title>",
            f"<style>.lbl{{font-size:{12.5 * T}px;font-weight:700;fill:#111;paint-order:stroke;stroke:#fff;"
            f"stroke-width:{4 * T}px;stroke-linejoin:round}}.badge{{font-size:{12 * T}px;font-weight:700;fill:#fff}}"
-           f".leg{{font-size:{13 * T}px;fill:#222}}"
+           f".leg{{font-size:{13 * LT}px;fill:#222}}"
            f".fwy{{font-size:{10.5 * T}px;font-weight:700;fill:#888}}.street{{font-size:{12 * T}px;font-style:italic;"
            f"fill:#666}}.water{{font-size:{12 * T}px;font-style:italic;font-weight:600;fill:#2f6fa3;paint-order:stroke;stroke:#d8ecfa;"
-           f"stroke-width:3px}}.title{{font-size:{22 * T}px;font-weight:700;fill:#111}}.note{{font-size:{12 * T}px;fill:#666}}</style>",
+           f"stroke-width:3px}}.title{{font-size:{22 * LT}px;font-weight:700;fill:#111}}.note{{font-size:{12 * LT}px;fill:#666}}"
+           f".foot{{font-size:{12 * T}px;fill:#666}}</style>",
            f'<rect x="{vx}" y="{vy}" width="{width}" height="{height}" fill="#fff"/>']
 
     # water
@@ -390,26 +410,41 @@ def main():
     # title and legend, bottom left
     if prof["legend"]:
         legend(out)
-    finish(out, svg, png, width, height, prof["dpr"])
+    if prof.get("footer"):   # lower-right corner, inside the canvas
+        out.append(f'<text class="foot" x="{vx + width - 0.75 * G:.1f}" y="{vy + height - 0.6 * G:.1f}" '
+                   f'text-anchor="end">{prof["footer"].format(date=prof.get("date", ""))}</text>')
+    if prof.get("pdf"):
+        finish_pdf(out, svg, png, width, height)
+    else:
+        finish(out, svg, png, width, height, prof["dpr"])
 
 
 LEGEND_TOP = 36.4 * G   # baseline of the legend title at text scale 1
-LEGEND_H = 347          # legend height below that baseline at text scale 1, px
+
+
+def legend_top():
+    return LEGEND_TOP + (LT - 1) * 20
+
+
+def legend_h():
+    """Legend height below the title baseline, px (347 at scale 1 with 26px rows)."""
+    return (48 + len(ORDER) * LROW + LROW + 30 + 9) * LT
 
 
 def legend(out):
-    lx, ly = 3 * G, LEGEND_TOP + (T - 1) * 20
+    T, row = LT, LROW   # legend drawn at its own scale
+    lx, ly = 3 * G, legend_top()
     out.append(f'<text class="title" x="{lx}" y="{ly}">Silver Lake transit</text>')
     out.append(f'<text class="note" x="{lx}" y="{ly + 20 * T:.1f}">Simplified diagram, not to scale. LA Metro schedule data.</text>')
     for i, r in enumerate(ORDER):
-        y = ly + (48 + i * 26) * T
+        y = ly + (48 + i * row) * T
         out.append(f'<line x1="{lx}" y1="{y:.1f}" x2="{lx + 34 * T:.1f}" y2="{y:.1f}" stroke="{LINES[r][0]}" stroke-width="{W}" '
                    f'stroke-linecap="round"/>')
         out.append(f'<text class="leg" x="{lx + 46 * T:.1f}" y="{y + 4.5 * T:.1f}">{LINES[r][2]}</text>')
-    y = ly + (48 + len(ORDER) * 26) * T
+    y = ly + (48 + len(ORDER) * row) * T
     out.append(f'<rect x="{lx}" y="{y - 7 * T:.1f}" width="{34 * T:.1f}" height="{14 * T:.1f}" rx="{7 * T:.1f}" fill="#a9d4f5" stroke="#6fb0e3"/>'
                f'<text class="leg" x="{lx + 46 * T:.1f}" y="{y + 4.5 * T:.1f}">Silver Lake, Ivanhoe and Echo Park lakes; LA River</text>')
-    y += 26 * T
+    y += row * T
     out.append(f'<line x1="{lx}" y1="{y:.1f}" x2="{lx + 34 * T:.1f}" y2="{y:.1f}" stroke="#b9b9b9" stroke-width="3" '
                f'stroke-dasharray="0.1 6" stroke-linecap="round"/><text class="leg" x="{lx + 46 * T:.1f}" y="{y + 4.5 * T:.1f}">'
                f'Freeways: 101, 5, 2</text>')
@@ -429,6 +464,28 @@ def finish(out, svg, png, width, height, dpr):
                     f"--force-device-scale-factor={dpr}", f"--screenshot={png}", svg.as_uri()],
                    check=True, capture_output=True)
     print(f"wrote {png}")
+
+
+def finish_pdf(out, svg, pdf, width, height):
+    """Write the SVG, then a one-page US Letter landscape PDF with the map scaled to fit inside 0.35in margins."""
+    out.append("</svg>")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    svg.write_text("\n".join(out) + "\n")
+    print(f"wrote {svg}")
+    page = svg.with_suffix(".print.html")
+    page.write_text(
+        "<!doctype html><meta charset=utf-8><style>@page{size:11in 8.5in;margin:0.35in}"
+        "html,body{margin:0}svg{display:block}</style>"
+        # the viewBox keeps the map's proportions; it is scaled to fit the printable area and centered
+        + out[0].replace(f'width="{width}" height="{height}"', 'width="10.3in" height="7.8in"')
+        + "\n" + "\n".join(out[1:]))
+    try:
+        subprocess.run([CHROME, "--headless=old", "--no-sandbox", "--no-pdf-header-footer",
+                        "--print-to-pdf-no-header", f"--print-to-pdf={pdf}", page.as_uri()],
+                       check=True, capture_output=True)
+    finally:
+        page.unlink()
+    print(f"wrote {pdf}")
 
 
 if __name__ == "__main__":
