@@ -118,6 +118,8 @@ LINES = {
     "94":  ("#c99700", "94",  "Bus 94 · San Fernando Rd",       [(60, 0.7), (60, 5.5), (68.5, 14), (65, 17.5), (65, 24.5)], [0, 0, 1, 1]),
 }
 ORDER = ["B", "D", "A", "2", "4", "10", "14", "92", "93", "94", "182"]
+# routes listed in the legend but not drawn on the map: (color, legend name); shown after the drawn buses (from v48)
+LEGEND_ONLY = [("#8a8a1c", "Bus 296 · Riverside / LA Zoo / Burbank")]
 DRAW = ["10", "14", "92", "182", "94", "93", "4", "2", "A", "D", "B"]   # bottom to top
 
 # (name, kind, grid point, lines, label side) -- kind: rail = B Line station; stop = one line;
@@ -587,13 +589,18 @@ def bus_routes():
     return [r for r in ORDER if LINES[r][2].startswith("Bus ")]
 
 
+def bus_legend_rows():
+    """(color, name) for each bus row in the legend: the drawn buses, then the legend-only ones."""
+    return [(LINES[r][0], LINES[r][2]) for r in bus_routes()] + LEGEND_ONLY
+
+
 def rail_routes():
     return [r for r in ORDER if not LINES[r][2].startswith("Bus ")]
 
 
 def legend_bottom(layout):
     """Canvas height in grid units needed by the legend (its last row is the last bus row)."""
-    return math.ceil(layout["buses"][1] + (len(bus_routes()) - 1) * LROW * LT / G + 0.9)
+    return math.ceil(layout["buses"][1] + (len(bus_legend_rows()) - 1) * LROW * LT / G + 0.9)
 
 
 def legend(out, layout):
@@ -612,10 +619,10 @@ def legend(out, layout):
         out.append(f'<text class="leg" x="{lx + 46 * T:.1f}" y="{y + 4.5 * T:.1f}">{t}</text>')
 
     lx, y0 = layout["buses"][0] * G, layout["buses"][1] * G
-    buses = bus_routes()
-    for i, r in enumerate(buses):
-        swatch_line(lx, y0 + i * step, LINES[r][0])
-        text(lx, y0 + i * step, LINES[r][2])
+    buses = bus_legend_rows()
+    for i, (color, name) in enumerate(buses):
+        swatch_line(lx, y0 + i * step, color)
+        text(lx, y0 + i * step, name)
     last = y0 + (len(buses) - 1) * step   # the short columns end on this row
 
     lx = layout["rail"] * G
