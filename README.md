@@ -23,8 +23,8 @@ Images used in the map live in `scripts/assets/` and are embedded in each SVG: t
 
 Current versions, for reference:
 
-- Full map: [site/metro/silver-lake-metro-48.png](site/metro/silver-lake-metro-48.png) ([SVG](site/metro/silver-lake-metro-48.svg))
-- Print (Letter, landscape): [site/metro/silver-lake-transit-48-2026-12-17.pdf](site/metro/silver-lake-transit-48-2026-12-17.pdf)
+- Full map: [site/metro/silver-lake-metro-57.png](site/metro/silver-lake-metro-57.png) ([SVG](site/metro/silver-lake-metro-57.svg))
+- Print (Letter, landscape): [site/metro/silver-lake-transit-57-2026-12-17.pdf](site/metro/silver-lake-transit-57-2026-12-17.pdf)
 - Phone: [site/metro/silver-lake-metro-mobile-tall-1.png](site/metro/silver-lake-metro-mobile-tall-1.png) ([SVG](site/metro/silver-lake-metro-mobile-tall-1.svg))
 
 Reference images: excerpts of LA Metro's system map around Hollywood, Silver Lake, Glendale and Downtown, used to check routes, stations and street names. They are shown on `/transit/` below the metro-style diagram, linked to LA Metro's maps and schedules at https://www.metro.net/riding/schedules/.

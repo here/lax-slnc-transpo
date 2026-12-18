@@ -37,14 +37,18 @@ CHROME = os.environ.get("CHROME", str(Path.home() / ".cache/ms-playwright/chromi
 # crop: (x0, y0, x1, y1) in grid units, or None for the whole map; text: multiplier for every text size and label
 # offset; legend: draw the title and legend in the image; dpr: device pixel ratio of the PNG
 # label placements for the full map at 1.4x text (main series from version 15, and the print series)
-FULL_SIDES = {"Sunset / Coronado": "w", "Sunset / Santa Monica": (38.9, 15.0, "start"), "Sunset / Echo Park": (56.6, 32.6, "start"), "Lincoln / Cypress": (68.5, 10.7, "middle"),
-              "San Fernando / Fletcher": (60.9, 3.6, "start"), "Riverside / Allesandro": (56.6, 20.95, "start"), "Hoover / Clinton": (34.5, 20.35, "start"), "Sunset / Silver Lake": (45.3, 21.45, "start"), "Eagle Rock / York": (67.2, 3.6, "start"),
+FULL_SIDES = {"Sunset / Coronado": "w", "Sunset / Santa Monica": (38.9, 15.0, "start"), "Sunset / Echo Park": (56.6, 32.6, "start"), "Lincoln / Cypress": (69.2, 12.1, "middle"),
+              "Highland Park": (73.8, 14.4, "start"), "Montecito Heights": (73.7, 17.75, "start"),
+              "Lincoln Heights": (73.7, 22.25, "start"),
+              "San Fernando / Fletcher": (60.9, 3.6, "start"), "Riverside / Allesandro": (59.6, 14.9, "end"), "Hoover / Clinton": (34.5, 20.35, "start"), "Sunset / Silver Lake": (45.3, 21.45, "start"), "Eagle Rock / York": (67.2, 3.6, "start"),
               "Sunset / Alvarado": (47.9, 26.35, "end"),
               "Temple / Coronado": (43.2, 28.2, "start"),
               "Alvarado / Beverly": (43.0, 31.9, "end"),
               "Westlake / MacArthur Park": (35.8, 39.25, "end"),
-              "Riverside /\nFletcher": (56.45, 10.85, "start")}
-FULL_NAMES = {"Sunset / Alvarado": "Sunset /\nAlvarado", "Sunset / Santa Monica": "Sunset /\nSanta Monica", "Sunset / Echo Park": "Sunset /\nEcho Park", "Lincoln / Cypress": "Lincoln /\nCypress",
+              "Riverside /\nFletcher": (60.85, 9.8, "end")}
+FULL_NAMES = {"Highland Park": "Highland\nPark", "Montecito Heights": "Montecito\nHeights",
+              "Lincoln Heights": "Lincoln\nHeights",
+              "Sunset / Alvarado": "Sunset /\nAlvarado", "Sunset / Santa Monica": "Sunset /\nSanta Monica", "Sunset / Echo Park": "Sunset /\nEcho Park", "Lincoln / Cypress": "Lincoln /\nCypress",
               "San Fernando / Fletcher": "San Fernando /\nFletcher", "Eagle Rock / York": "Eagle Rock /\nYork",
               "Riverside / Allesandro": "Riverside /\nAllesandro",
               "Sunset / Silver Lake": "Sunset /\nSilver Lake",
@@ -59,7 +63,7 @@ FULL_NAMES = {"Sunset / Alvarado": "Sunset /\nAlvarado", "Sunset / Santa Monica"
 FULL_FRAME = dict(shift=-15.5, shift_y=1.5, width=65, badge_row=True,
                   # 182's west end is Vermont / Sunset: its badge sits just under the brown line, southeast of the station
                   badge_at={("182", 0): (30.8, 12.6), ("92", 0): (57, -0.5), ("93", 1): (59.3, -0.5), ("94", 0): (61.2, -0.5),
-                            ("A", 1): (64.1, 25.8), ("94", 1): (66.0, 25.8)},
+                            ("A", 1): (65.35, 25.8), ("94", 1): (67.1, 25.8)},   # v57: centered on the two line ends
                   legend_layout=dict(title=(1, 2.3), buses=(1, 44.5), rail=23, misc=35))
 MAP_H = 49   # canvas height the map itself needs (grid units); the legend may need more
 
@@ -99,7 +103,7 @@ LINES = {
     "2":   ("#ee9638", "2",   "Bus 2 · Sunset / Alvarado",      [(19, 11), (33, 11), (49, 27), (45, 31), (35, 41), (35, 44)], None),
     "4":   ("#3a8a2e", "4",   "Bus 4 · Santa Monica / Sunset",  [(19, 16), (38, 16), (49, 27), (62, 40)], [0, 1, 1]),
     "10":  ("#8e9196", "10",  "Bus 10 · Melrose / Temple",      [(19, 21), (35, 21), (57.5, 43.5)], None),
-    "93":  ("#455a64", "93",  "Bus 93 · Alvarado / Glendale",   [(37, 44), (37, 33), (46, 24), (49, 27), (56, 20), (56, 9.5), (60, 5.5), (60, 0.7)], [0, 0, 2, 0, 0, 1, 1]),
+    "93":  ("#455a64", "93",  "Bus 93 · Alvarado / Glendale",   [(37, 44), (37, 33), (46, 24), (49, 27), (52, 24), (61.25, 14.75), (56, 9.5), (60, 5.5), (60, 0.7)], [0, 0, 2, 0, 0, 0, 1, 1]),
     "92":  ("#d6338a", "92",  "Bus 92 · Glendale Blvd",         [(57, 0.7), (57, 1.5), (52, 6.5), (52, 35), (55, 38), (55, 41), (57.5, 43.5)], [0, 0, 0, 0, 0, 1]),
     # D Line shares the B Line from downtown to Wilshire / Vermont, on its south side, then runs west on Wilshire
     "D":   ("#a05da5", "D",   "D Line (subway)",                [(41.5, 43.5), (37, 39), (32, 34), (19, 34)], [1, 1, 1]),
@@ -108,19 +112,30 @@ LINES = {
     "14":  ("#1b9e9e", "14",  "Bus 14 · Beverly Blvd",          [(19, 26), (38, 26), (48, 36)], None),
     # 182 continues east past Eagle Rock / York, bends southeast to Highland Park, then south through Montecito Heights
     # and Lincoln Heights, then bends east
-    "182": ("#9a6b3c", "182", "Bus 182 · Fountain / Rowena / Fletcher / York", [(28, 11), (37, 11), (38.5, 9.5), (56, 9.5), (60, 5.5), (68, 5.5), (71.5, 9), (71.5, 24), (72.5, 25), (76, 25)], [-1, 0, 0, 0, 0, 0, 0, 0, 0]),
+    "182": ("#9a6b3c", "182", "Bus 182 · Fountain / Rowena / Fletcher / York", [(28, 11), (37, 11), (38.5, 9.5), (56, 9.5), (60, 5.5), (69.5, 5.5), (73, 9), (73, 24), (74, 25), (77, 25)], [-1, 0, 0, 0, 0, 0, 0, 0, 0]),
     # A Line (light rail): transfer with the 182 at Highland Park; north then northeast toward Pasadena, and south
     # toward downtown; from version 29 one straight northeast run through Highland Park, crossing the 5 and the river,
     # with a single bend to south on the west side of the river
-    "A":   ("#0072bc", "A",   "A Line (light rail)",            [(78, 4.5), (71.5, 11), (65, 17.5), (65, 24.5)], None),
+    "A":   ("#0072bc", "A",   "A Line (light rail)",            [(78, 8), (73, 13), (66, 20), (66, 24.5)], None),   # v55: ends level with the 296
     # 94 (from version 31): north of San Fernando / Fletcher it runs north beside the 93 (from version 32); southeast
     # across the A Line at Lincoln / Cypress, then (from version 33) alongside the A Line on its south/east side
-    "94":  ("#c99700", "94",  "Bus 94 · San Fernando Rd",       [(60, 0.7), (60, 5.5), (68.5, 14), (65, 17.5), (65, 24.5)], [0, 0, 1, 1]),
+    "94":  ("#c99700", "94",  "Bus 94 · San Fernando Rd",       [(60, 0.7), (60, 5.5), (70.25, 15.75), (66, 20), (66, 24.5)], [0, 0, 1, 1]),
+    # 296 (drawn from version 50): from Lincoln / Cypress a short way northwest beside the 94, southwest across the
+    # river and the 5, northwest to Riverside / Allesandro and on beside the 93 to Riverside / Fletcher, west beside
+    # the 182 to Rowena / Glendale, north beside the 92 to Riverside / Glendale, then northwest to the Zoo
+    # (version 51: indigo, and it continues south of Lincoln / Cypress between the river and the 5, past the 5's end)
+    "296": ("#5e35b1", "296", "Bus 296 · Riverside / LA Zoo / Burbank",
+            # from version 53: barely northwest of Lincoln / Cypress, southwest parallel to the A across the river (just
+            # north of the river / 5 crossing) and the 5, then northwest straight into Riverside / Allesandro
+            # version 56: after crossing the river it turns northwest between the river and the 5, then straight west
+            [(71.2, 24.5), (71.2, 16.7), (70.25, 15.75), (69, 14.5), (67.15, 16.35), (65.55, 14.75), (61.25, 14.75),
+             (56, 9.5), (52, 9.5), (52, 6.5), (48.5, 3)],
+            [0, 1, 1, 0, 0, 0, 1, 1, 1, 1]),
 }
-ORDER = ["B", "D", "A", "2", "4", "10", "14", "92", "93", "94", "182"]
+ORDER = ["B", "D", "A", "2", "4", "10", "14", "92", "93", "94", "182", "296"]
 # routes listed in the legend but not drawn on the map: (color, legend name); shown after the drawn buses (from v48)
-LEGEND_ONLY = [("#8a8a1c", "Bus 296 · Riverside / LA Zoo / Burbank")]
-DRAW = ["10", "14", "92", "182", "94", "93", "4", "2", "A", "D", "B"]   # bottom to top
+LEGEND_ONLY = []   # the 296 was listed here in version 48-49
+DRAW = ["10", "14", "92", "182", "296", "94", "93", "4", "2", "A", "D", "B"]   # bottom to top
 
 # (name, kind, grid point, lines, label side) -- kind: rail = B Line station; stop = one line;
 # xfer = parallel lines, drawn as a capsule across them; cross = two lines crossing
@@ -145,22 +160,24 @@ STATIONS = [
     ("Temple / Glendale",        "stop",  (52, 38), ["10"],       "sw"),
     ("Temple / Edgeware",        "xfer",  (55.5, 41.5), ["10", "92"], "w"),
     ("Rowena / Hyperion",        "stop",  (40, 9.5), ["182"],      "n"),
-    ("Rowena / Glendale",        "cross", (52, 9.5), ["182", "92"], "nw"),
-    ("Fletcher / Glendale",      "stop",  (52, 11.5), ["92"],       "w"),
+    # from version 50 a short horizontal capsule covering where the 296 crosses the 92 and the 182
+    ("Rowena / Glendale",        "xferh", (51.8, 9.71), ["296", "92"], "sw"),
+    ("Riverside / Glendale",     "xferh", (51.7, 6.5), ["296", "92"], (51.0, 7.35, "end")),
+    ("Zoo",                      "stop",  (49.5, 4.0), ["296"],     "sw"),
     ("Silver Lake / Glendale",   "stop",  (52, 13.5), ["92"],       "w"),
     ("Atwater",                  "stop",  (57, 1.1), ["92"],        "w"),
     ("San Fernando / Fletcher",  "xferh", (59.8, 5.35), ["93", "94"], "se"),   # horizontal capsule (version 33)
     ("Hoover / Clinton",         "stop",  (35, 21), ["10"],       "n"),
     ("Virgil / Melrose",         "stop",  (32, 21), ["10"],       "s"),
     ("Alvarado / Glendale",      "cross", (52, 24), ["92", "93"], "se"),
-    ("Riverside / Allesandro",   "stop",  (56, 20), ["93"],       "se"),
+    ("Riverside / Allesandro",   "xfer",  (61.25, 14.75), ["93", "296"], "se"),   # near the 5, southeast of Riverside / Fletcher (v49)
     # label set in two lines between the 92 and the 93, leaving room east of the station for the river and the 5
     ("Riverside /\nFletcher",    "xfer",  (56.5, 9), ["182", "93"], (55.5, 10.95, "end")),
     ("Eagle Rock / York",        "stop",  (66, 5.5), ["182"],      "n"),
-    ("Highland Park",            "rail",  (71.5, 11), ["A", "182"], "se"),
-    ("Lincoln / Cypress",        "rail",  (68.5, 14), ["A", "94"], "n"),
-    ("Montecito Heights",        "stop",  (71.5, 16.5), ["182"],    "e"),
-    ("Lincoln Heights",          "stop",  (71.5, 22.5), ["182"],    "e"),
+    ("Highland Park",            "rail",  (73, 13), ["A", "182"], "se"),
+    ("Lincoln / Cypress",        "rail",  (70.25, 15.75), ["A", "94"], "n"),   # moved southeast in v54
+    ("Montecito Heights",        "stop",  (73, 18), ["182"],      "e"),
+    ("Lincoln Heights",          "stop",  (73, 22.5), ["182"],    "e"),
 ]
 
 # street names set along a line: (text, grid point of the text's start, rotation in degrees)
@@ -171,7 +188,8 @@ STATIONS = [
 #   los-angeles-dodgers-logo.svg: https://commons.wikimedia.org/wiki/File:Los_Angeles_Dodgers_Logo.svg
 LANDMARKS = [
     ("Dodger Stadium", (63.2, 33.8), None, "los-angeles-dodgers-logo.svg", 4.0),   # northeast of Sunset / Douglas; no label from v42
-    ("Union Station", (75.25, 44.4), None, "union-station-la-clocktower-stack-black.svg", 9),   # lower right; the logo names it
+    ("Union Station", (74.27, 44.4), None,   # v57: centered over the footer
+      "union-station-la-clocktower-stack-black.svg", 9),   # lower right; the logo names it
     # (version 45 half size and gray, see GRAY_LANDMARKS; version 47 1.5x that)
 ]
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -187,15 +205,21 @@ STREETS = [
 # they bend south (from version 16 they continue south, west of the A Line); the 5 runs on the river's south/west side.
 # The 2 (Glendale Fwy) starts at Riverside / Allesandro, heads northeast over the 5 and the river, then bends north. The 101 runs southeast between Bellevue and Temple, alongside the 10;
 # west of Hoover it runs level, crosses Vermont between Melrose and Beverly, then angles northwest.
-RIVER = [(54, 2), (58, 6), (68, 16), (68, 20)]   # bends south (from version 28 further east, past Montecito Heights)
+# from version 52 the river bends south just after the 296 crosses it, so it crosses the 5 there, and the A and 94
+# cross it further south (earlier: bent south past Montecito Heights from version 28)
+RIVER = [(54, 2), (58, 6), (67.5, 15.5), (67.5, 23)]   # v55: down to the end of the 5   # version 53: bend moved east, close to Lincoln / Cypress
 FREEWAYS = [
     # name, grid points, per-segment offset in units of D (None = on the points), label grid point
     ("101", [(21, 18), (26, 23), (38.5, 23), (59, 43.5)], None, (33, 23)),
     # the 5 follows the river's west side, then after Montecito Heights continues southeast across the river and turns
     # south again just west of the 182
-    ("5",   [(54, 2), (58, 6), (70.5, 18.5), (70.5, 23)], [-2, -2, 0], (62.21, 11.39)),
-    # the 2 crosses the 5 and the river, then bends north between San Fernando / Fletcher and Eagle Rock / York
-    ("2",   [(56, 20), (65, 11), (65, 0)], None, (65, 7.6)),
+    # version 56: further from the river (offset -4.1) so the 296 fits between them
+    ("5",   [(54, 2), (58, 6), (69.6, 17.6), (69.6, 23)], [-4.1, -4.1, 0], (61.6, 12.0)),
+    # the 2 starts at Alvarado / Glendale (from version 49) and runs northeast just north of the 93, crosses the 5 and
+    # the river, then bends north between San Fernando / Fletcher and Eagle Rock / York
+    ("2",   [(52, 23), (64, 11), (64, 0)], None, (64, 7.6)),
+    # the 110 (from version 55) runs northeast parallel to the A; from version 56 on the A's north side
+    ("110", [(67.9, 16.5), (77.2, 7.2)], None, (76.0, 8.4)),   # version 56: north side of the A
 ]
 
 # Silver Lake and Ivanhoe reservoirs, between the Sunset / Silver Lake and Silver Lake / Glendale stations
@@ -422,7 +446,7 @@ def main():
     out.append(f'<path d="{river}" fill="none" stroke="#6fb0e3" stroke-width="10" stroke-linejoin="round" '
                f'stroke-linecap="round"/><path d="{river}" fill="none" stroke="#a9d4f5" stroke-width="7" '
                f'stroke-linejoin="round" stroke-linecap="round"/>')
-    x, y = px((61.0, 9.0))
+    x, y = px((62.4, 10.4))
     out.append(f'<text class="water" x="{x:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{10 * T}" dy="{3.5 * T}" '
                f'transform="rotate(45 {x:.1f} {y:.1f})">LA River</text>')
 
@@ -641,7 +665,7 @@ def legend(out, layout):
     text(lx, y, "Silver Lake and Echo Park lakes; LA River")
     y += step
     swatch_line(lx, y, "#b9b9b9", ' stroke-dasharray="0.1 6"')
-    text(lx, y, "Freeways: 101, 5, 2")
+    text(lx, y, "Freeways: 101, 110, 5, 2")
     y += step
     out.append(f'<circle cx="{lx + 17 * T:.1f}" cy="{y:.1f}" r="{9 * T:.1f}" fill="#fff" stroke="#111" stroke-width="3"/>'
                f'<circle cx="{lx + 17 * T:.1f}" cy="{y:.1f}" r="{3.5 * T:.1f}" fill="#fff" stroke="#111" stroke-width="2"/>')
