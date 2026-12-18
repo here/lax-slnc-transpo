@@ -66,13 +66,13 @@ MAP_H = 49   # canvas height the map itself needs (grid units); the legend may n
 PROFILES = {
     # full map; from version 15 the text is 1.4x (the most this layout takes without labels on lines), with a few labels split or moved to fit the larger text
     "":       dict(crop=None, text=1.4, legend=True, dpr=1, sides=FULL_SIDES, names=FULL_NAMES, **FULL_FRAME,
-                   date="2026-12-16", footer="made with \u2600\ufe0f from herebox.org on {date}"),   # footer from v24
+                   date="2026-12-17", footer="v{version} on {date}\nmade with \u2600\ufe0f from herebox.org"),   # footer from v24; two centered lines from v46
     # Letter landscape PDF (color): same map, legend at 1.6x with tighter rows (legend_row), and a footer set in the
     # lower-right corner inside the existing canvas
     "print":  dict(crop=None, text=1.4, legend=True, legend_text=1.6, legend_row=24, dpr=1, sides=FULL_SIDES,
                    **dict(FULL_FRAME, legend_layout=dict(title=(1, 2.3), buses=(1, 44.5), rail=25, misc=38)),
-                   names=FULL_NAMES, pdf=True, date="2026-12-16", stem="silver-lake-transit-{version}-{date}",
-                   footer="made with \u2600\ufe0f from herebox.org on {date}"),
+                   names=FULL_NAMES, pdf=True, date="2026-12-17", stem="silver-lake-transit-{version}-{date}",
+                   footer="v{version} on {date}\nmade with \u2600\ufe0f from herebox.org"),
     # phone test: Vermont to Echo Park, Hollywood Blvd to Westlake; legend left to the page around the image
     "mobile": dict(crop=(22.5, 4, 58.5, 41), text=1.5, legend=False, dpr=2),
     # tall phone crop, roughly Hoover to Riverside and Rowena to Westlake. Lines leaving the frame get a route badge
@@ -169,8 +169,8 @@ STATIONS = [
 #   los-angeles-dodgers-logo.svg: https://commons.wikimedia.org/wiki/File:Los_Angeles_Dodgers_Logo.svg
 LANDMARKS = [
     ("Dodger Stadium", (63.2, 33.8), None, "los-angeles-dodgers-logo.svg", 4.0),   # northeast of Sunset / Douglas; no label from v42
-    ("Union Station", (75.5, 45.0), None, "union-station-la-clocktower-stack-black.svg", 6),   # lower right; the logo names it
-    # (from version 45 half size and gray; see GRAY_LANDMARKS)
+    ("Union Station", (75.25, 44.4), None, "union-station-la-clocktower-stack-black.svg", 9),   # lower right; the logo names it
+    # (version 45 half size and gray, see GRAY_LANDMARKS; version 47 1.5x that)
 ]
 ASSETS = Path(__file__).resolve().parent / "assets"
 GRAY_LANDMARKS = {"Union Station"}   # logos drawn in mid gray instead of their own colors
@@ -564,13 +564,23 @@ def main():
     # title and legend, bottom left
     if prof["legend"]:
         legend(out, prof["legend_layout"])
-    if prof.get("footer"):   # lower-right corner, inside the canvas
-        out.append(f'<text class="foot" x="{vx + width - 0.75 * G:.1f}" y="{vy + height - 0.6 * G:.1f}" '
-                   f'text-anchor="end">{prof["footer"].format(date=prof.get("date", ""))}</text>')
+    if prof.get("footer"):
+        # lower right: centered lines, the last one on the baseline of the legend's last row (or near the bottom edge)
+        lines = prof["footer"].format(version=args.version, date=prof.get("date", "")).split("\n")
+        fs, lead = 12 * T, 12 * T * 1.3
+        half = max(len(t) for t in lines) * fs * 0.27          # about half the width of the longest line
+        cx = vx + width - 0.75 * G - half
+        base = LEGEND_BASELINE if prof["legend"] else vy + height - 0.6 * G
+        for i, t in enumerate(lines):
+            out.append(f'<text class="foot" x="{cx:.1f}" y="{base - (len(lines) - 1 - i) * lead:.1f}" '
+                       f'text-anchor="middle">{t}</text>')
     if prof.get("pdf"):
         finish_pdf(out, svg, png, width, height)
     else:
         finish(out, svg, png, width, height, prof["dpr"])
+
+
+LEGEND_BASELINE = 0.0   # set by legend(): baseline of its last row
 
 
 def bus_routes():
@@ -616,6 +626,8 @@ def legend(out, layout):
         text(lx, y, LINES[r][2])
 
     lx = layout["misc"] * G
+    global LEGEND_BASELINE
+    LEGEND_BASELINE = last + 4.5 * T   # baseline of the last legend row ("Metro Rail station"); the footer lines up with it
     y = last - 2 * step
     out.append(f'<rect x="{lx}" y="{y - 7 * T:.1f}" width="{34 * T:.1f}" height="{14 * T:.1f}" rx="{7 * T:.1f}" '
                f'fill="#a9d4f5" stroke="#6fb0e3"/>')
