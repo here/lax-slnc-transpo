@@ -169,9 +169,11 @@ STATIONS = [
 #   los-angeles-dodgers-logo.svg: https://commons.wikimedia.org/wiki/File:Los_Angeles_Dodgers_Logo.svg
 LANDMARKS = [
     ("Dodger Stadium", (63.2, 33.8), None, "los-angeles-dodgers-logo.svg", 4.0),   # northeast of Sunset / Douglas; no label from v42
-    ("Union Station", (73.5, 42.5), None, "union-station-la-clocktower-stack-black.svg", 12),   # lower right; the logo names it
+    ("Union Station", (75.5, 45.0), None, "union-station-la-clocktower-stack-black.svg", 6),   # lower right; the logo names it
+    # (from version 45 half size and gray; see GRAY_LANDMARKS)
 ]
 ASSETS = Path(__file__).resolve().parent / "assets"
+GRAY_LANDMARKS = {"Union Station"}   # logos drawn in mid gray instead of their own colors
 
 STREETS = [
     ("Melrose", (19.4, 20.55), 0),
@@ -544,8 +546,14 @@ def main():
         if logo:
             data = base64.b64encode((ASSETS / logo).read_bytes()).decode()
             h = size * G
+            gray = ''
+            if name in GRAY_LANDMARKS:
+                if '<filter id="gray-logo"' not in "".join(out):
+                    out.append('<filter id="gray-logo"><feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.45  '
+                               '0 0 0 0 0.45  0 0 0 1 0"/></filter>')
+                gray = ' filter="url(#gray-logo)"'
             out.append(f'<image x="{x - h / 2:.1f}" y="{y - h / 2:.1f}" width="{h:.1f}" height="{h:.1f}" '
-                       f'preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,{data}"/>')
+                       f'preserveAspectRatio="xMidYMid meet"{gray} href="data:image/svg+xml;base64,{data}"/>')
             r = h / 2
         else:
             r = 9 * T / 2
